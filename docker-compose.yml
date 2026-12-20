@@ -1,0 +1,26 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: iskcon-monitor-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${DB_NAME:-infrastructure_monitor}
+      POSTGRES_USER: ${DB_USERNAME:-monitor_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-dev_monitor_password}
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - monitor_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  monitor_data:
